@@ -39,7 +39,8 @@ nav:
 plugins:
   - search:
       lang: [uk, en]
-  - mermaid2                       # рендеринг C4 / ER-діаграм з SDD
+  - mermaid2:                      # рендеринг C4 / ER-діаграм з SDD
+      javascript: js/mermaid.min.js  # локальна копія: збірка не залежить від CDN
   - git-revision-date-localized:   # дата останнього редагування сторінки з Git
       type: date
       locale: uk
