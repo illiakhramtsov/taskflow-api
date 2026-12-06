@@ -3,7 +3,7 @@
 Реалізація відповідає контракту `docs/api/openapi.yaml` (ADR-0003, API-first).
 Усі помилки повертаються в єдиному форматі `Error` — `{"code": "<HTTP>", "message": "..."}`.
 """
-from fastapi import FastAPI, Path, Request, Response
+from fastapi import BackgroundTasks, FastAPI, Path, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
@@ -73,11 +73,11 @@ def tasks_stats():
 
 
 @app.post("/tasks", response_model=Task, status_code=201)
-def create_task(body: TaskCreate):
-    """Створити задачу та надіслати подію `task.created` на вебхук."""
+def create_task(body: TaskCreate, background: BackgroundTasks):
+    """Створити задачу; подія `task.created` надсилається у фоні після відповіді (CAPA INC-001, CA-1)."""
     due = body.due_date.isoformat() if body.due_date else None
     task = repository.create_task(body.title, body.description, body.priority, due)
-    notifier.send("task.created", task)
+    background.add_task(notifier.send, "task.created", task)
     return task
 
 

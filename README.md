@@ -34,6 +34,7 @@ pytest -q   # усі тести мають пройти
 |---|---|---|
 | `TASKFLOW_DB` | шлях до файлу SQLite | `taskflow.db` |
 | `NOTIFY_WEBHOOK_URL` | вебхук для подій `task.created` (порожньо = вимкнено) | — |
+| `NOTIFY_TIMEOUT_SECONDS` | таймаут доставки вебхука, с | `2` |
 
 ## Definition of Done для документації
 

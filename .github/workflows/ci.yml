@@ -14,5 +14,7 @@ jobs:
       - run: pip install -r requirements-dev.txt ruff
       - name: Lint (Quality Gate 1)
         run: ruff check src tests
-      - name: Unit tests (Quality Gate 2)
+      - name: External calls must have timeout (Quality Gate 2, CAPA INC-001 CA-2)
+        run: python scripts/check_external_calls.py
+      - name: Unit + resilience tests (Quality Gate 3)
         run: pytest -q

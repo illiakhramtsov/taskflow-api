@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- INC-001: Notifier більше не блокує і не валить `POST /tasks`. Додано таймаут 2 с (`NOTIFY_TIMEOUT_SECONDS`), доставку перенесено у фон після відповіді, збої видно в метриці `failure` (CAPA CA-1).
+
+### Added
+
+- CI-гейт `scripts/check_external_calls.py` і тести на відмову вебхука (CAPA CA-2).
+
 ## [1.2.0] — 2026-12-06
 
 ### Added

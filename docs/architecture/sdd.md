@@ -30,7 +30,7 @@ flowchart LR
     hook(["🌐 Зовнішній вебхук · NOTIFY_WEBHOOK_URL"])
     user -- "HTTPS/JSON" --> api
     api --> repo --> db_mod --> sqlite
-    api -- "task.created" --> notif -- "HTTP POST" --> hook
+    api -- "task.created (background)" --> notif -- "HTTP POST, timeout 2s" --> hook
 ```
 
 ## 3. Компоненти
@@ -41,7 +41,7 @@ flowchart LR
 | Models | `src/taskflow/models.py` | Схеми `TaskCreate`, `TaskUpdate`, `Task`, `Error` | pydantic | разом з API |
 | Repository | `src/taskflow/repository.py` | CRUD-операції над таблицею `tasks`, агрегація `stats()` | DB Module | разом з API |
 | DB Module | `src/taskflow/db.py` | Підключення до SQLite, застосування міграцій `migrations/` (`PRAGMA user_version`) | sqlite3, `TASKFLOW_DB` | [ISD §4](isd.md#4-сховища-даних) |
-| Notifier | `src/taskflow/notifier.py` | POST подій на зовнішній вебхук | `NOTIFY_WEBHOOK_URL` | [ISD §3](isd.md#3-середовища-та-змінні) |
+| Notifier | `src/taskflow/notifier.py` | POST подій на зовнішній вебхук у фоновій задачі після відповіді; таймаут `NOTIFY_TIMEOUT_SECONDS` (2 с), збої лише в лог і метрику ([legacy-опис](../legacy/notifier.md)) | `NOTIFY_WEBHOOK_URL` | [ISD §3](isd.md#3-середовища-та-змінні) |
 
 Взаємодія: API Layer → [Repository](#3-компоненти) → [DB Module](#3-компоненти); API Layer → [Notifier](#3-компоненти) (лише для `POST /tasks`).
 

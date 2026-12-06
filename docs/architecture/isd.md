@@ -28,7 +28,8 @@ tags: [ops, architecture]
 | Змінна | dev | test | production | Опис |
 |---|---|---|---|---|
 | `TASKFLOW_DB` | `taskflow.db` | `<tmp>/test.db` | `/data/taskflow.db` | шлях до файлу SQLite |
-| `NOTIFY_WEBHOOK_URL` | порожньо | порожньо | URL вебхука (секрет у `.env`, не в Git) | адреса сповіщень |
+| `NOTIFY_WEBHOOK_URL` | порожньо | порожньо | URL вебхука (секрет у `.env`, не в Git) | адреса сповіщень (читається при кожному виклику) |
+| `NOTIFY_TIMEOUT_SECONDS` | 2 | 2 | 2 | таймаут доставки вебхука, с |
 
 ## 4. Сховища даних
 

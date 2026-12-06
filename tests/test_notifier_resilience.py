@@ -1,4 +1,4 @@
-"""Тести на відмову зовнішньої залежності (INC-001). Вимога: збій вебхука не впливає на API."""
+"""Тести на відмову зовнішньої залежності (INC-001, CA-2). Вимога: збій вебхука не впливає на API."""
 import socket
 import threading
 import time
@@ -6,8 +6,6 @@ import time
 import pytest
 
 from taskflow import notifier
-
-INC001 = pytest.mark.xfail(strict=True, reason="INC-001: Notifier блокує/валить запит (до виконання CAPA)")
 
 
 def _closed_port() -> int:
@@ -47,14 +45,12 @@ def _point_webhook(monkeypatch, url):
     monkeypatch.setattr(notifier, "URL", url, raising=False)
 
 
-@INC001
 def test_refused_webhook_does_not_fail_request(client, monkeypatch):
     _point_webhook(monkeypatch, f"http://127.0.0.1:{_closed_port()}/hook")
     r = client.post("/tasks", json={"title": "refused"})
     assert r.status_code == 201
 
 
-@INC001
 def test_hanging_webhook_is_bounded_by_timeout(client, monkeypatch, blackhole):
     _point_webhook(monkeypatch, blackhole)
     monkeypatch.setenv("NOTIFY_TIMEOUT_SECONDS", "1")
@@ -70,3 +66,13 @@ def test_hanging_webhook_is_bounded_by_timeout(client, monkeypatch, blackhole):
     th.join(timeout=4)
     assert not th.is_alive(), "запит завис: немає таймауту на виклик вебхука"
     assert result["status"] == 201 and result["elapsed"] < 3
+
+
+def test_failure_is_visible_in_metrics(client, monkeypatch):
+    """PA для моніторингу: збій доставки має інкрементувати failure-метрику (алерт не сліпий)."""
+    _point_webhook(monkeypatch, f"http://127.0.0.1:{_closed_port()}/hook")
+    client.post("/tasks", json={"title": "metric"})
+    body = client.get("/metrics").text
+    prefix = 'taskflow_webhook_deliveries_total{result="failure"}'
+    line = next(x for x in body.splitlines() if x.startswith(prefix))
+    assert float(line.split()[-1]) >= 1
