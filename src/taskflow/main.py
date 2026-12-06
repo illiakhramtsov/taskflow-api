@@ -30,6 +30,11 @@ def list_tasks(status: Status | None = None):
     return repository.list_tasks(status.value if status else None)
 
 
+@app.get("/tasks/stats")
+def tasks_stats():
+    return repository.stats()
+
+
 @app.post("/tasks", response_model=Task, status_code=201)
 def create_task(body: TaskCreate):
     task = repository.create_task(body.title, body.description, body.priority)

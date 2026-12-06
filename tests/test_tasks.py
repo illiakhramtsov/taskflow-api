@@ -19,3 +19,10 @@ def test_crud_cycle(client):
 def test_validation(client):
     assert client.post("/tasks", json={"title": ""}).status_code == 422
     assert client.post("/tasks", json={"title": "x", "priority": 9}).status_code == 422
+
+
+def test_stats(client):
+    client.post("/tasks", json={"title": "a"})
+    r = client.get("/tasks/stats")
+    assert r.status_code == 200
+    assert r.json() == {"total": 1, "by_status": {"todo": 1, "in_progress": 0, "done": 0}}

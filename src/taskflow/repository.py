@@ -40,3 +40,10 @@ def delete_task(task_id: int) -> bool:
     with connect() as c:
         cur = c.execute("DELETE FROM tasks WHERE id=?", (task_id,))
     return cur.rowcount > 0
+
+
+def stats() -> dict:
+    with connect() as c:
+        rows = c.execute("SELECT status, COUNT(*) AS n FROM tasks GROUP BY status").fetchall()
+    by_status = {"todo": 0, "in_progress": 0, "done": 0} | {r["status"]: r["n"] for r in rows}
+    return {"total": sum(by_status.values()), "by_status": by_status}
