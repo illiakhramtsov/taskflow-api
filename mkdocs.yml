@@ -44,6 +44,10 @@ nav:
       - "RFC-001: due_date": changes/RFC-001.md
       - Протокол CCB 2026-12-06: changes/CCB-2026-12-06.md
       - "Release Checklist v1.2.0": changes/release-checklist.md
+  - "7. Супровід та інциденти":
+      - "Legacy: Notifier": legacy/notifier.md
+      - "INC-001: Incident Report": incidents/INC-001.md
+      - "Post-Mortem INC-001": incidents/PM-INC-001.md
   - "Архів (deprecated)":
       - Docker quickstart: developer/docker-quickstart.md
 
