@@ -2,7 +2,7 @@
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import JSONResponse
 
-from . import __version__, repository
+from . import __version__, notifier, repository
 from .db import init_db
 from .models import Status, Task, TaskCreate, TaskUpdate
 
@@ -32,7 +32,9 @@ def list_tasks(status: Status | None = None):
 
 @app.post("/tasks", response_model=Task, status_code=201)
 def create_task(body: TaskCreate):
-    return repository.create_task(body.title, body.description, body.priority)
+    task = repository.create_task(body.title, body.description, body.priority)
+    notifier.send("task.created", task)
+    return task
 
 
 @app.get("/tasks/{task_id}", response_model=Task)
