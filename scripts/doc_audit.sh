@@ -35,4 +35,5 @@ ratio src/taskflow                README.md
 ratio src/taskflow                docs/sdd.md
 ratio src/taskflow/notifier.py    docs/sdd.md
 ratio Dockerfile                  docs/isd.md
+ratio docker-compose.yml          docs/isd.md
 ratio .github/workflows/ci.yml    docs/isd.md
