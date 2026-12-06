@@ -5,3 +5,4 @@ site/
 sdk-client/
 .pytest_cache/
 docs-graph.png
+.schemathesis/
