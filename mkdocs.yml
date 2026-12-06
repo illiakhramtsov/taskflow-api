@@ -22,7 +22,6 @@ nav:
       - CONTRIBUTING: developer/contributing.md
       - Локальне середовище: developer/local-setup.md
       - Стандарти коду: developer/code-standards.md
-      - Docker quickstart: developer/docker-quickstart.md
   - "3. API":
       - Контракт OpenAPI (Swagger UI): api/index.md
       - Довідник коду (docstrings): api/reference.md
@@ -36,6 +35,8 @@ nav:
           - ADR-0003 API-first: architecture/adr/0003-api-first-openapi-contract.md
       - Регламент підтримки: architecture/maintenance.md
       - Handover: architecture/handover.md
+  - "Архів (deprecated)":
+      - Docker quickstart: developer/docker-quickstart.md
 
 plugins:
   - search:
