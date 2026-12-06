@@ -25,3 +25,7 @@ ADR не редагуються заднім числом. Застаріле р
 | Дата | Документи | Причина |
 |---|---|---|
 | 2026-12-06 | README, SDD, ISD | Новий ендпоінт `GET /tasks/stats` і зміна порту compose на 8080 (краш-тест ЛР10) |
+
+## Пов'язані документи
+
+[Handover](handover.md) · [CONTRIBUTING: docs-or-don't-merge](../developer/contributing.md) · [ISD](isd.md)

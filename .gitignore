@@ -4,3 +4,4 @@ __pycache__/
 site/
 sdk-client/
 .pytest_cache/
+docs-graph.png

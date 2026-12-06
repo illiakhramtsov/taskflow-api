@@ -38,3 +38,7 @@ tags: [ops]
 ## 4. Вердикт
 
 Система **умовно перебуває в стані «Always Ready to Handover»**: паспорт (README/SDD/ISD/ADR) актуальний, а онбординг займає 5 кроків. Відкритий ризик — Notifier із Bus Factor = 1. Його закриває план ЛР12 (документування legacy-компонента та CAPA).
+
+## Пов'язані документи
+
+[SDD](sdd.md) · [ISD](isd.md) · [Регламент підтримки](maintenance.md) · [ADR](adr/index.md) · [Локальне середовище](../developer/local-setup.md)

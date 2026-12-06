@@ -59,3 +59,7 @@ SQLite 3, файл на томі `taskflow-data`. Схема створюєть�
 | **RTO** | ≤ 30 хв (підняти контейнер + відновити файл БД) |
 
 Порядок відновлення: 1) зупинити `api`; 2) відновити файл БД з копії; 3) `docker compose up -d`; 4) перевірити `GET /health`.
+
+## Пов'язані документи
+
+[SDD](sdd.md) · [ADR-0001 SQLite](adr/0001-use-sqlite-as-storage.md) · [Handover](handover.md)

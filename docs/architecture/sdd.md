@@ -72,3 +72,7 @@ erDiagram
 | DELETE | `/tasks/{id}` | Видалити задачу | 204 | 404 |
 
 Внутрішній контракт Notifier: `send(event: str, payload: dict) -> bool`, тіло POST: `{"event": "...", "data": {...}}`.
+
+## Пов'язані документи
+
+[ISD](isd.md) · [ADR](adr/index.md) · [API-контракт](../api/index.md) · [Стандарти коду](../developer/code-standards.md)
