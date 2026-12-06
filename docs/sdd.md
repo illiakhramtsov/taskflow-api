@@ -32,7 +32,7 @@ flowchart LR
 |---|---|---|---|---|
 | API Layer | `src/taskflow/main.py` | HTTP-маршрути, валідація (Pydantic), єдиний формат помилок `{code, message}` | Repository, Notifier, Models | [ISD §2](isd.md#2-топологія-розгортання) |
 | Models | `src/taskflow/models.py` | Схеми `TaskCreate`, `TaskUpdate`, `Task`, `Error` | pydantic | разом з API |
-| Repository | `src/taskflow/repository.py` | CRUD-операції над таблицею `tasks` | DB Module | разом з API |
+| Repository | `src/taskflow/repository.py` | CRUD-операції над таблицею `tasks`, агрегація `stats()` | DB Module | разом з API |
 | DB Module | `src/taskflow/db.py` | Підключення до SQLite, ініціалізація схеми | sqlite3, `TASKFLOW_DB` | [ISD §4](isd.md#4-сховища-даних) |
 | Notifier | `src/taskflow/notifier.py` | POST подій на зовнішній вебхук | `NOTIFY_WEBHOOK_URL` | [ISD §3](isd.md#3-середовища-та-змінні) |
 
@@ -58,6 +58,7 @@ erDiagram
 |---|---|---|---|---|
 | GET | `/health` | Перевірка живості | 200 `{status, version}` | — |
 | GET | `/tasks?status=` | Список задач (фільтр за статусом) | 200 `Task[]` | 422 |
+| GET | `/tasks/stats` | Агрегована статистика за статусами (`Repository.stats()`) | 200 `{total, by_status}` | — |
 | POST | `/tasks` | Створити задачу + подія `task.created` | 201 `Task` | 422 |
 | GET | `/tasks/{id}` | Отримати задачу | 200 `Task` | 404 |
 | PATCH | `/tasks/{id}` | Часткове оновлення | 200 `Task` | 404, 422 |

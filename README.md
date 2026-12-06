@@ -14,7 +14,7 @@ uvicorn taskflow.main:app --app-dir src --reload
 pytest -q   # 3 тести мають пройти
 ```
 
-Запуск у Docker: `docker compose up -d --build`, перевірка: `curl localhost:8000/health`.
+Запуск у Docker: `docker compose up -d --build`, перевірка: `curl localhost:8080/health` (у Docker сервіс опубліковано на порту 8080).
 
 ## Основні ендпоінти
 
@@ -22,6 +22,7 @@ pytest -q   # 3 тести мають пройти
 |---|---|---|
 | GET | `/health` | перевірка живості |
 | GET / POST | `/tasks` | список / створення задач |
+| GET | `/tasks/stats` | статистика: загальна кількість задач і розподіл за статусами |
 | GET / PATCH / DELETE | `/tasks/{id}` | робота з однією задачею |
 
 ## Конфігурація

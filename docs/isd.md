@@ -12,7 +12,7 @@
 |---|---|---|
 | dev | локально: `uvicorn taskflow.main:app --app-dir src --reload` | файл `taskflow.db` у корені |
 | test | GitHub Actions runner (`ubuntu-latest`) | тимчасова БД у `tmp_path` pytest |
-| production | `docker compose up -d` на VPS | том `taskflow-data:/data`, порт 8000 |
+| production | `docker compose up -d` на VPS | том `taskflow-data:/data`, порт 8080 на хості → 8000 у контейнері |
 
 Компоненти SDD → розгортання: API Layer, Models, Repository, DB Module і Notifier живуть в одному образі `taskflow-api` (Dockerfile).
 
@@ -34,7 +34,7 @@ SQLite 3, файл на томі `taskflow-data`. Схема створюєть�
 | checkout → setup-python 3.12 → install | push у `main`, pull_request | — |
 | `ruff check src tests` | ″ | 0 помилок лінтера |
 | `pytest -q` | ″ | 100% тестів зелені |
-| (ручний) `docker compose build && up -d` | реліз-тег | health-перевірка `/health` = 200 |
+| (ручний) `docker compose build && up -d` | реліз-тег | health-перевірка `curl localhost:8080/health` = 200 |
 
 ## 6. Моніторинг
 
