@@ -1,0 +1,66 @@
+# SDD — System Design Document: TaskFlow API
+
+> Документ продукту (живий). Описує, **як система влаштована всередині**.
+> Де і як вона розгорнута, описано в [ISD](isd.md). Чому вона влаштована саме так, пояснюють [ADR](architecture/adr/).
+
+## 1. Призначення та межі системи
+
+TaskFlow API — REST-сервіс для керування задачами: створення, перегляд, зміна статусу та видалення.
+Користувачі: фронтенд/CLI-клієнти та інтеграції. Після створення задачі сервіс сповіщає зовнішній вебхук (наприклад, Slack/Telegram-бот).
+
+## 2. C4-діаграма контейнерів
+
+```mermaid
+flowchart LR
+    user(["👤 Користувач / клієнт API"])
+    subgraph TF["TaskFlow API (Docker-контейнер)"]
+        api["API Layer<br/>FastAPI · main.py"]
+        repo["Repository<br/>repository.py"]
+        db_mod["DB Module<br/>db.py"]
+        notif["Notifier<br/>notifier.py"]
+    end
+    sqlite[("SQLite<br/>taskflow.db")]
+    hook(["🌐 Зовнішній вебхук<br/>NOTIFY_WEBHOOK_URL"])
+    user -- "HTTPS/JSON" --> api
+    api --> repo --> db_mod --> sqlite
+    api -- "task.created" --> notif -- "HTTP POST" --> hook
+```
+
+## 3. Компоненти
+
+| Компонент | Файл | Відповідальність | Залежності | Розгортання |
+|---|---|---|---|---|
+| API Layer | `src/taskflow/main.py` | HTTP-маршрути, валідація (Pydantic), єдиний формат помилок `{code, message}` | Repository, Notifier, Models | [ISD §2](isd.md#2-топологія-розгортання) |
+| Models | `src/taskflow/models.py` | Схеми `TaskCreate`, `TaskUpdate`, `Task`, `Error` | pydantic | разом з API |
+| Repository | `src/taskflow/repository.py` | CRUD-операції над таблицею `tasks` | DB Module | разом з API |
+| DB Module | `src/taskflow/db.py` | Підключення до SQLite, ініціалізація схеми | sqlite3, `TASKFLOW_DB` | [ISD §4](isd.md#4-сховища-даних) |
+| Notifier | `src/taskflow/notifier.py` | POST подій на зовнішній вебхук | `NOTIFY_WEBHOOK_URL` | [ISD §3](isd.md#3-середовища-та-змінні) |
+
+Взаємодія: API Layer → [Repository](#компоненти) → [DB Module](#компоненти); API Layer → [Notifier](#компоненти) (лише для `POST /tasks`).
+
+## 4. Модель даних
+
+```mermaid
+erDiagram
+    TASKS {
+        INTEGER id PK "AUTOINCREMENT"
+        TEXT title "NOT NULL, 1..200"
+        TEXT description "default ''"
+        TEXT status "todo | in_progress | done"
+        INTEGER priority "1..5, default 3"
+        TEXT created_at "UTC ISO-8601"
+    }
+```
+
+## 5. API-контракти
+
+| Метод | Шлях | Опис | Успіх | Помилки |
+|---|---|---|---|---|
+| GET | `/health` | Перевірка живості | 200 `{status, version}` | — |
+| GET | `/tasks?status=` | Список задач (фільтр за статусом) | 200 `Task[]` | 422 |
+| POST | `/tasks` | Створити задачу + подія `task.created` | 201 `Task` | 422 |
+| GET | `/tasks/{id}` | Отримати задачу | 200 `Task` | 404 |
+| PATCH | `/tasks/{id}` | Часткове оновлення | 200 `Task` | 404, 422 |
+| DELETE | `/tasks/{id}` | Видалити задачу | 204 | 404 |
+
+Внутрішній контракт Notifier: `send(event: str, payload: dict) -> bool`, тіло POST: `{"event": "...", "data": {...}}`.
