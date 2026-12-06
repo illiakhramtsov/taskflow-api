@@ -22,6 +22,7 @@ nav:
       - CONTRIBUTING: developer/contributing.md
       - Локальне середовище: developer/local-setup.md
       - Стандарти коду: developer/code-standards.md
+      - Docker quickstart: developer/docker-quickstart.md
   - "3. API":
       - Контракт OpenAPI (Swagger UI): api/index.md
       - Довідник коду (docstrings): api/reference.md
