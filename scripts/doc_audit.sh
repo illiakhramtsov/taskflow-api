@@ -4,7 +4,7 @@
 # Далі — Code-Doc Change Ratio: скільки комітів коду зроблено після останнього оновлення документа.
 set -uo pipefail
 TODAY=$(date +%s)
-DOCS="${DOCS:-README.md Dockerfile docker-compose.yml .github/workflows/ci.yml src/taskflow/notifier.py docs/sdd.md docs/isd.md docs/maintenance.md docs/handover.md}"
+DOCS="${DOCS:-README.md Dockerfile docker-compose.yml .github/workflows/ci.yml src/taskflow/notifier.py docs/architecture/sdd.md docs/architecture/isd.md docs/architecture/maintenance.md docs/architecture/handover.md}"
 
 printf '%-34s | %-10s | %7s | %7s | %s\n' "Документ" "Last upd." "Вік,дн" "Комітів" "Статус"
 printf -- '-%.0s' {1..80}; echo
@@ -32,8 +32,8 @@ ratio() {  # $1 = компонент коду, $2 = документ, що ма�
   printf '  %-26s -> %-20s code=%-2s doc=%-2s since=%-2s %s\n' "$1" "$2" "$code_total" "$doc_total" "$since" "$flag"
 }
 ratio src/taskflow                README.md
-ratio src/taskflow                docs/sdd.md
-ratio src/taskflow/notifier.py    docs/sdd.md
-ratio Dockerfile                  docs/isd.md
-ratio docker-compose.yml          docs/isd.md
-ratio .github/workflows/ci.yml    docs/isd.md
+ratio src/taskflow                docs/architecture/sdd.md
+ratio src/taskflow/notifier.py    docs/architecture/sdd.md
+ratio Dockerfile                  docs/architecture/isd.md
+ratio docker-compose.yml          docs/architecture/isd.md
+ratio .github/workflows/ci.yml    docs/architecture/isd.md

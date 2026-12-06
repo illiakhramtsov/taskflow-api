@@ -1,7 +1,7 @@
-"""Pydantic-схеми API."""
+"""Pydantic-схеми API (відповідають components.schemas контракту OpenAPI)."""
 from enum import Enum
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class Status(str, Enum):
@@ -21,6 +21,14 @@ class TaskUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=2000)
     status: Status | None = None
     priority: int | None = Field(default=None, ge=1, le=5)
+
+    @model_validator(mode="after")
+    def _no_explicit_nulls(self):
+        """Контракт не дозволяє null: поле або передається зі значенням, або не передається."""
+        nulls = [f for f in self.model_fields_set if getattr(self, f) is None]
+        if nulls:
+            raise ValueError(f"fields must not be null: {', '.join(sorted(nulls))}")
+        return self
 
 
 class Task(BaseModel):

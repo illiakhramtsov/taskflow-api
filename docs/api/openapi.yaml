@@ -1,0 +1,285 @@
+openapi: 3.0.3
+info:
+  title: TaskFlow API
+  version: 1.1.0
+  description: |
+    REST API сервісу керування задачами TaskFlow.
+    Контракт є єдиним джерелом істини (ADR-0003): довідка та SDK генеруються з цього файлу.
+  contact:
+    name: TaskFlow Student
+    email: student@example.com
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+servers:
+  - url: http://localhost:8000
+    description: Локальне середовище розробки
+tags:
+  - name: system
+    description: Службові ендпоінти
+  - name: tasks
+    description: Керування задачами
+paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Перевірка живості сервісу
+      description: Повертає статус і версію застосунку. Використовується Docker HEALTHCHECK та моніторингом.
+      responses:
+        '200':
+          description: Сервіс працює
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /tasks:
+    get:
+      tags: [tasks]
+      operationId: listTasks
+      summary: Список задач
+      description: Повертає всі задачі, відсортовані за id. Необов'язковий фільтр за статусом.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Фільтр за статусом задачі
+          schema:
+            $ref: '#/components/schemas/Status'
+      responses:
+        '200':
+          description: Масив задач
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+              example:
+                - id: 1
+                  title: Підготувати звіт ЛР11
+                  description: ''
+                  status: todo
+                  priority: 2
+                  created_at: '2026-12-06T21:00:00Z'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [tasks]
+      operationId: createTask
+      summary: Створити задачу
+      description: Створює задачу зі статусом `todo` та надсилає подію `task.created` на вебхук (якщо налаштовано).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+      responses:
+        '201':
+          description: Задачу створено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /tasks/stats:
+    get:
+      tags: [tasks]
+      operationId: getTaskStats
+      summary: Статистика задач
+      description: Загальна кількість задач і розподіл за статусами.
+      responses:
+        '200':
+          description: Агрегована статистика
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /tasks/{taskId}:
+    parameters:
+      - name: taskId
+        in: path
+        required: true
+        description: Ідентифікатор задачі
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9223372036854775807
+          example: 1
+    get:
+      tags: [tasks]
+      operationId: getTask
+      summary: Отримати задачу
+      description: Повертає одну задачу за ідентифікатором.
+      responses:
+        '200':
+          description: Задача
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [tasks]
+      operationId: updateTask
+      summary: Оновити задачу
+      description: Часткове оновлення. Передаються лише поля, які треба змінити.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Оновлена задача
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [tasks]
+      operationId: deleteTask
+      summary: Видалити задачу
+      description: Безповоротно видаляє задачу.
+      responses:
+        '204':
+          description: Задачу видалено, тіло відповіді порожнє
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    Status:
+      type: string
+      description: Життєвий цикл задачі
+      enum: [todo, in_progress, done]
+      example: todo
+    Task:
+      type: object
+      description: Задача
+      required: [id, title, description, status, priority, created_at]
+      properties:
+        id: {type: integer, example: 1}
+        title: {type: string, minLength: 1, maxLength: 200, example: Підготувати звіт ЛР11}
+        description: {type: string, maxLength: 2000, example: ''}
+        status: {$ref: '#/components/schemas/Status'}
+        priority: {type: integer, minimum: 1, maximum: 5, example: 2}
+        created_at: {type: string, description: 'UTC, ISO-8601', example: '2026-12-06T21:00:00Z'}
+      example:
+        id: 1
+        title: Підготувати звіт ЛР11
+        description: ''
+        status: todo
+        priority: 2
+        created_at: '2026-12-06T21:00:00Z'
+    TaskCreate:
+      type: object
+      description: Тіло запиту на створення задачі
+      required: [title]
+      properties:
+        title: {type: string, minLength: 1, maxLength: 200}
+        description: {type: string, maxLength: 2000, default: ''}
+        priority: {type: integer, minimum: 1, maximum: 5, default: 3}
+      example:
+        title: Підготувати звіт ЛР11
+        priority: 2
+    TaskUpdate:
+      type: object
+      description: Тіло запиту на часткове оновлення задачі
+      properties:
+        title: {type: string, minLength: 1, maxLength: 200}
+        description: {type: string, maxLength: 2000}
+        status: {$ref: '#/components/schemas/Status'}
+        priority: {type: integer, minimum: 1, maximum: 5}
+      example:
+        status: done
+    Stats:
+      type: object
+      description: Агрегована статистика
+      required: [total, by_status]
+      properties:
+        total: {type: integer, example: 3}
+        by_status:
+          type: object
+          required: [todo, in_progress, done]
+          properties:
+            todo: {type: integer}
+            in_progress: {type: integer}
+            done: {type: integer}
+      example:
+        total: 3
+        by_status: {todo: 1, in_progress: 1, done: 1}
+    Health:
+      type: object
+      description: Стан сервісу
+      required: [status, version]
+      properties:
+        status: {type: string, enum: [ok]}
+        version: {type: string, example: 1.1.0}
+      example:
+        status: ok
+        version: 1.1.0
+    Error:
+      type: object
+      description: Єдиний формат помилки для всіх маршрутів
+      required: [code, message]
+      properties:
+        code: {type: string, description: HTTP-код помилки рядком, example: '404'}
+        message: {type: string, example: Task 42 not found}
+      example:
+        code: '404'
+        message: Task 42 not found
+  responses:
+    BadRequest:
+      description: Тіло запиту не є коректним JSON
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: '400', message: There was an error parsing the body}
+    NotFound:
+      description: Задачу не знайдено
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: '404', message: Task 42 not found}
+    ValidationError:
+      description: Некоректні вхідні дані
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: '422', message: 'body.title: String should have at least 1 character'}
+    InternalError:
+      description: Внутрішня помилка сервера
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+          example: {code: '500', message: Internal server error}

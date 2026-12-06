@@ -1,0 +1,7 @@
+# Власники документації: зміни в docs/ не зливаються без їхнього рев'ю (Branch protection → Require review from Code Owners)
+/docs/                          @taskflow-student
+/docs/api/openapi.yaml          @taskflow-student
+/docs/architecture/adr/         @taskflow-student
+/mkdocs.yml                     @taskflow-student
+/.github/workflows/docs.yml     @taskflow-student
+/README.md                      @taskflow-student

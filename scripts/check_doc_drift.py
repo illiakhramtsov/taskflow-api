@@ -11,7 +11,7 @@ from taskflow.main import app  # noqa: E402
 
 routes = sorted({r.path for r in app.routes if getattr(r, "include_in_schema", False)})
 docs = {"README.md (новачок, бізнес)": ROOT / "README.md",
-        "docs/sdd.md (розробники, QA)": ROOT / "docs/sdd.md"}
+        "docs/architecture/sdd.md (розробники, QA)": ROOT / "docs/architecture/sdd.md"}
 problems = 0
 for audience, path in docs.items():
     text = path.read_text(encoding="utf-8")
@@ -24,9 +24,9 @@ for audience, path in docs.items():
 
 compose = (ROOT / "docker-compose.yml").read_text(encoding="utf-8")
 port = re.search(r'"(\d+):8000"', compose).group(1)
-isd = (ROOT / "docs/isd.md").read_text(encoding="utf-8")
+isd = (ROOT / "docs/architecture/isd.md").read_text(encoding="utf-8")
 ok = f"порт {port}" in isd
 problems += not ok
-print(f"[{'PASS' if ok else 'FAIL'}] docs/isd.md (DevOps): опублікований порт compose = {port}, в ISD {'є' if ok else 'НЕМАЄ'}")
+print(f"[{'PASS' if ok else 'FAIL'}] docs/architecture/isd.md (DevOps): опублікований порт compose = {port}, в ISD {'є' if ok else 'НЕМАЄ'}")
 print("RESULT:", "PASS" if problems == 0 else f"FAIL ({problems} розбіжн.)")
 sys.exit(1 if problems else 0)

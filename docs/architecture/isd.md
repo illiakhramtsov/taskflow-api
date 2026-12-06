@@ -1,3 +1,10 @@
+---
+owner: "@taskflow-student"
+status: published
+review_date: 2027-03-06
+tags: [ops, architecture]
+---
+
 # ISD — Infrastructure Specification Document: TaskFlow API
 
 > Документ продукту (живий). Описує, **де і на чому система працює**. Внутрішню будову описує [SDD](sdd.md).

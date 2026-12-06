@@ -1,7 +1,14 @@
+---
+owner: "@taskflow-student"
+status: published
+review_date: 2027-06-04
+tags: [architecture]
+---
+
 # SDD — System Design Document: TaskFlow API
 
 > Документ продукту (живий). Описує, **як система влаштована всередині**.
-> Де і як вона розгорнута, описано в [ISD](isd.md). Чому вона влаштована саме так, пояснюють [ADR](architecture/adr/).
+> Де і як вона розгорнута, описано в [ISD](isd.md). Чому вона влаштована саме так, пояснюють [ADR](adr/index.md).
 
 ## 1. Призначення та межі системи
 
@@ -36,7 +43,7 @@ flowchart LR
 | DB Module | `src/taskflow/db.py` | Підключення до SQLite, ініціалізація схеми | sqlite3, `TASKFLOW_DB` | [ISD §4](isd.md#4-сховища-даних) |
 | Notifier | `src/taskflow/notifier.py` | POST подій на зовнішній вебхук | `NOTIFY_WEBHOOK_URL` | [ISD §3](isd.md#3-середовища-та-змінні) |
 
-Взаємодія: API Layer → [Repository](#компоненти) → [DB Module](#компоненти); API Layer → [Notifier](#компоненти) (лише для `POST /tasks`).
+Взаємодія: API Layer → [Repository](#3-компоненти) → [DB Module](#3-компоненти); API Layer → [Notifier](#3-компоненти) (лише для `POST /tasks`).
 
 ## 4. Модель даних
 

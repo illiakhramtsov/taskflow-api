@@ -1,0 +1,74 @@
+# Конвеєр Documentation as Code: «не збирається — не їде».
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "mkdocs.yml", "README.md", "src/**", ".github/workflows/docs.yml"]
+  pull_request:
+    paths: ["docs/**", "mkdocs.yml", "README.md", "src/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write        # для публікації на GitHub Pages
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Checkout з повною історією: git-revision-date-localized бере дати з git log
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 2. Python для MkDocs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # 3. Залежності бази знань
+      - name: Install MkDocs Material + plugins
+        run: pip install -r requirements-docs.txt -r requirements.txt
+
+      # 4. Стиль розмітки
+      - name: markdownlint
+        uses: DavidAnson/markdownlint-cli2-action@v16
+        with:
+          globs: |
+            docs/**/*.md
+            README.md
+
+      # 5. Якість контракту API (поріг: 0 errors)
+      - name: Spectral lint OpenAPI
+        run: npx --yes @stoplight/spectral-cli lint docs/api/openapi.yaml --fail-severity=error
+
+      # 6. Паспорти документів + аудит прострочених review_date (Регламент ЛР10)
+      - name: Front matter & review_date audit
+        run: python scripts/check_review_dates.py
+
+      # 7. Strict-збірка: будь-яке попередження (мертве посилання, сторінка поза nav) → Exit Code 1
+      - name: mkdocs build --strict
+        run: mkdocs build --strict --verbose
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  # 8. Деплой лише з main і лише після зеленої збірки
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

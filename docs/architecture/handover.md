@@ -1,3 +1,10 @@
+---
+owner: "@taskflow-student"
+status: published
+review_date: 2027-03-06
+tags: [ops]
+---
+
 # Handover Package: TaskFlow API
 
 ## 1. Реєстр документів паспорта

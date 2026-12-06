@@ -1,0 +1,74 @@
+site_name: TaskFlow API — база знань
+site_description: Documentation as Code для навчального сервісу TaskFlow API
+site_url: https://<github-user>.github.io/taskflow-api/
+repo_url: https://github.com/<github-user>/taskflow-api
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true                      # будь-яке попередження = помилка збірки
+
+theme:
+  name: material
+  language: uk
+  features:
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - content.code.copy
+
+# Навігація = чотирирівнева піраміда документації
+nav:
+  - "1. Огляд": index.md
+  - "2. Розробникам":
+      - CONTRIBUTING: developer/contributing.md
+      - Локальне середовище: developer/local-setup.md
+      - Стандарти коду: developer/code-standards.md
+  - "3. API":
+      - Контракт OpenAPI (Swagger UI): api/index.md
+      - Довідник коду (docstrings): api/reference.md
+  - "4. Архітектура":
+      - SDD: architecture/sdd.md
+      - ISD: architecture/isd.md
+      - ADR:
+          - Реєстр рішень: architecture/adr/index.md
+          - ADR-0001 SQLite: architecture/adr/0001-use-sqlite-as-storage.md
+          - ADR-0002 FastAPI: architecture/adr/0002-fastapi-as-web-framework.md
+          - ADR-0003 API-first: architecture/adr/0003-api-first-openapi-contract.md
+      - Регламент підтримки: architecture/maintenance.md
+      - Handover: architecture/handover.md
+
+plugins:
+  - search:
+      lang: [uk, en]
+  - mermaid2                       # рендеринг C4 / ER-діаграм з SDD
+  - git-revision-date-localized:   # дата останнього редагування сторінки з Git
+      type: date
+      locale: uk
+      fallback_to_build_date: true
+      enable_creation_date: true
+  - swagger-ui-tag                 # <swagger-ui src="openapi.yaml"/> — рендер із SSOT-контракту
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+
+markdown_extensions:
+  - tables
+  - admonition
+  - attr_list
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true            # відсутній файл у snippet = помилка збірки
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:mermaid2.fence_mermaid_custom
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

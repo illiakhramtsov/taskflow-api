@@ -1,3 +1,10 @@
+---
+owner: "@taskflow-student"
+status: published
+review_date: 2027-03-06
+tags: [ops]
+---
+
 # Регламент підтримки документації (Documentation Maintenance Regime)
 
 **Головне правило:** _зміна коду = зміна документації._ PR, що змінює поведінку, API, конфігурацію або розгортання, не зливається в `main`, доки не оновлено зачеплені документи (README / SDD / ISD / ADR) і цю таблицю.

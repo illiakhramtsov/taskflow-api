@@ -1,0 +1,22 @@
+extends: ["spectral:oas"]
+rules:
+  # кожна операція має непорожній description
+  operation-description: error
+  # кожна схема в components має example
+  taskflow-schema-example:
+    description: Кожна схема components.schemas має містити example
+    severity: error
+    given: "$.components.schemas[*]"
+    then:
+      field: example
+      function: truthy
+  # помилки 4xx/5xx описані узгоджено — через спільну схему Error
+  taskflow-error-schema:
+    description: Відповіді 4xx/5xx мають посилатися на спільні responses зі схемою Error
+    severity: error
+    given: "$.paths[*][*].responses[?(@property.match(/^[45]/))]"
+    then:
+      field: "$ref"
+      function: pattern
+      functionOptions:
+        match: "^#/components/responses/(BadRequest|NotFound|ValidationError|InternalError)$"
