@@ -26,3 +26,9 @@ def test_stats(client):
     r = client.get("/tasks/stats")
     assert r.status_code == 200
     assert r.json() == {"total": 1, "by_status": {"todo": 1, "in_progress": 0, "done": 0}}
+
+
+def test_metrics_exposed(client):
+    client.get("/health")
+    body = client.get("/metrics").text
+    assert 'taskflow_http_requests_total{method="GET",route="/health",status="200"}' in body

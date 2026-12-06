@@ -21,13 +21,13 @@ TaskFlow API — REST-сервіс для керування задачами: �
 flowchart LR
     user(["👤 Користувач / клієнт API"])
     subgraph TF["TaskFlow API (Docker-контейнер)"]
-        api["API Layer<br/>FastAPI · main.py"]
-        repo["Repository<br/>repository.py"]
-        db_mod["DB Module<br/>db.py"]
-        notif["Notifier<br/>notifier.py"]
+        api["API Layer · FastAPI · main.py"]
+        repo["Repository · repository.py"]
+        db_mod["DB Module · db.py"]
+        notif["Notifier · notifier.py"]
     end
-    sqlite[("SQLite<br/>taskflow.db")]
-    hook(["🌐 Зовнішній вебхук<br/>NOTIFY_WEBHOOK_URL"])
+    sqlite[("SQLite · taskflow.db")]
+    hook(["🌐 Зовнішній вебхук · NOTIFY_WEBHOOK_URL"])
     user -- "HTTPS/JSON" --> api
     api --> repo --> db_mod --> sqlite
     api -- "task.created" --> notif -- "HTTP POST" --> hook

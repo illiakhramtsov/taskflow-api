@@ -8,13 +8,15 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from . import __version__, notifier, repository
+from . import __version__, metrics, notifier, repository
 from .db import init_db
 from .models import Status, Task, TaskCreate, TaskUpdate
 
 MAX_ID = 2**63 - 1  # верхня межа INTEGER у SQLite
 
 app = FastAPI(title="TaskFlow API", version=__version__)
+app.middleware("http")(metrics.metrics_middleware)
+app.add_api_route("/metrics", metrics.metrics_endpoint, methods=["GET"], include_in_schema=False)
 
 
 @app.on_event("startup")
