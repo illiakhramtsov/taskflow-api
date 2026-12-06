@@ -40,7 +40,7 @@ flowchart LR
 | API Layer | `src/taskflow/main.py` | HTTP-маршрути, валідація (Pydantic), єдиний формат помилок `{code, message}` | Repository, Notifier, Models | [ISD §2](isd.md#2-топологія-розгортання) |
 | Models | `src/taskflow/models.py` | Схеми `TaskCreate`, `TaskUpdate`, `Task`, `Error` | pydantic | разом з API |
 | Repository | `src/taskflow/repository.py` | CRUD-операції над таблицею `tasks`, агрегація `stats()` | DB Module | разом з API |
-| DB Module | `src/taskflow/db.py` | Підключення до SQLite, ініціалізація схеми | sqlite3, `TASKFLOW_DB` | [ISD §4](isd.md#4-сховища-даних) |
+| DB Module | `src/taskflow/db.py` | Підключення до SQLite, застосування міграцій `migrations/` (`PRAGMA user_version`) | sqlite3, `TASKFLOW_DB` | [ISD §4](isd.md#4-сховища-даних) |
 | Notifier | `src/taskflow/notifier.py` | POST подій на зовнішній вебхук | `NOTIFY_WEBHOOK_URL` | [ISD §3](isd.md#3-середовища-та-змінні) |
 
 Взаємодія: API Layer → [Repository](#3-компоненти) → [DB Module](#3-компоненти); API Layer → [Notifier](#3-компоненти) (лише для `POST /tasks`).
@@ -55,6 +55,7 @@ erDiagram
         TEXT description "default ''"
         TEXT status "todo | in_progress | done"
         INTEGER priority "1..5, default 3"
+        TEXT due_date "NULL | YYYY-MM-DD (RFC-001)"
         TEXT created_at "UTC ISO-8601"
     }
 ```

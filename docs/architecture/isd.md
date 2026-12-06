@@ -56,6 +56,7 @@ SQLite 3, файл на томі `taskflow-data`. Схема створюєть�
 ```bash
 cd /opt/taskflow-api
 git fetch --tags && git checkout v1.2.0            # тег релізу
+python scripts/migrate.py up                       # міграції (у 1.2.0: 002_due_date)
 ./scripts/ops/backup.sh                             # бекап перед будь-яким деплоєм
 docker compose up -d --build api
 for i in $(seq 1 12); do curl -fsS localhost:8080/health && break; sleep 5; done   # health-перевірка ≤ 60 с

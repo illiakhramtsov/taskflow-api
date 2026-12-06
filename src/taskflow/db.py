@@ -1,24 +1,16 @@
-"""Шар доступу до даних (SQLite)."""
+"""Шар доступу до даних (SQLite) та застосування міграцій схеми."""
 import os
 import sqlite3
 from contextlib import contextmanager
+from pathlib import Path
 
 DB_PATH = os.environ.get("TASKFLOW_DB", "taskflow.db")
-
-SCHEMA = """
-CREATE TABLE IF NOT EXISTS tasks (
-    id          INTEGER PRIMARY KEY AUTOINCREMENT,
-    title       TEXT    NOT NULL,
-    description TEXT    NOT NULL DEFAULT '',
-    status      TEXT    NOT NULL DEFAULT 'todo' CHECK (status IN ('todo','in_progress','done')),
-    priority    INTEGER NOT NULL DEFAULT 3 CHECK (priority BETWEEN 1 AND 5),
-    created_at  TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now'))
-);
-"""
+MIGRATIONS = Path(__file__).resolve().parents[2] / "migrations"
 
 
 @contextmanager
 def connect():
+    """Відкрити з'єднання (рядки як dict-подібні об'єкти), закомітити й закрити."""
     conn = sqlite3.connect(os.environ.get("TASKFLOW_DB", DB_PATH))
     conn.row_factory = sqlite3.Row
     try:
@@ -29,5 +21,10 @@ def connect():
 
 
 def init_db() -> None:
+    """Застосувати всі нові міграції `migrations/NNN_*.up.sql` (версія — PRAGMA user_version)."""
     with connect() as conn:
-        conn.executescript(SCHEMA)
+        current = conn.execute("PRAGMA user_version").fetchone()[0]
+        for path in sorted(MIGRATIONS.glob("*.up.sql")):
+            version = int(path.name.split("_")[0])
+            if version > current:
+                conn.executescript(path.read_text(encoding="utf-8") + f"\nPRAGMA user_version = {version};")

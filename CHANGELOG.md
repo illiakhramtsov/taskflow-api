@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-12-06
+
+### Added
+
+- Необов'язкове поле `due_date` (YYYY-MM-DD) у `Task`, `POST /tasks`, `PATCH /tasks/{id}` ([RFC-001](docs/changes/RFC-001.md)). Additive-зміна, сумісна з клієнтами 1.1.0.
+- Міграції схеми `migrations/` та `scripts/migrate.py` (версія в `PRAGMA user_version`); міграція `002_due_date` зворотна.
+- Метрики Prometheus `/metrics` (джерело SLI).
+
+### Migrations
+
+- `python scripts/migrate.py up` (схема 1 → 2). Відкат: `python scripts/migrate.py down`.
+
 ## [1.1.0] — 2026-12-06
 
 ### Added

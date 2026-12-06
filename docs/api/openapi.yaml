@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: TaskFlow API
-  version: 1.1.0
+  version: 1.2.0
   description: |
     REST API сервісу керування задачами TaskFlow.
     Контракт є єдиним джерелом істини (ADR-0003): довідка та SDK генеруються з цього файлу.
@@ -193,6 +193,7 @@ components:
         description: {type: string, maxLength: 2000, example: ''}
         status: {$ref: '#/components/schemas/Status'}
         priority: {type: integer, minimum: 1, maximum: 5, example: 2}
+        due_date: {type: string, format: date, nullable: true, description: 'Термін виконання (RFC-001)', example: '2026-12-31'}
         created_at: {type: string, description: 'UTC, ISO-8601', example: '2026-12-06T21:00:00Z'}
       example:
         id: 1
@@ -200,6 +201,7 @@ components:
         description: ''
         status: todo
         priority: 2
+        due_date: '2026-12-31'
         created_at: '2026-12-06T21:00:00Z'
     TaskCreate:
       type: object
@@ -209,9 +211,11 @@ components:
         title: {type: string, minLength: 1, maxLength: 200}
         description: {type: string, maxLength: 2000, default: ''}
         priority: {type: integer, minimum: 1, maximum: 5, default: 3}
+        due_date: {type: string, format: date, nullable: true, description: 'Термін виконання (RFC-001)', example: '2026-12-31'}
       example:
         title: Підготувати звіт ЛР11
         priority: 2
+        due_date: '2026-12-31'
     TaskUpdate:
       type: object
       description: Тіло запиту на часткове оновлення задачі
@@ -220,6 +224,7 @@ components:
         description: {type: string, maxLength: 2000}
         status: {$ref: '#/components/schemas/Status'}
         priority: {type: integer, minimum: 1, maximum: 5}
+        due_date: {type: string, format: date, nullable: true, description: 'null прибирає дедлайн (RFC-001)', example: '2027-01-15'}
       example:
         status: done
     Stats:
@@ -244,10 +249,10 @@ components:
       required: [status, version]
       properties:
         status: {type: string, enum: [ok]}
-        version: {type: string, example: 1.1.0}
+        version: {type: string, example: 1.2.0}
       example:
         status: ok
-        version: 1.1.0
+        version: 1.2.0
     Error:
       type: object
       description: Єдиний формат помилки для всіх маршрутів

@@ -32,3 +32,32 @@ def test_metrics_exposed(client):
     client.get("/health")
     body = client.get("/metrics").text
     assert 'taskflow_http_requests_total{method="GET",route="/health",status="200"}' in body
+
+
+def test_due_date_create_update_clear(client):
+    tid = client.post("/tasks", json={"title": "deadline", "due_date": "2026-12-31"}).json()["id"]
+    assert client.get(f"/tasks/{tid}").json()["due_date"] == "2026-12-31"
+    assert client.patch(f"/tasks/{tid}", json={"due_date": "2027-01-15"}).json()["due_date"] == "2027-01-15"
+    assert client.patch(f"/tasks/{tid}", json={"due_date": None}).json()["due_date"] is None
+
+
+def test_due_date_validation_and_backward_compat(client):
+    assert client.post("/tasks", json={"title": "x", "due_date": "31.12.2026"}).status_code == 422
+    assert client.post("/tasks", json={"title": "x", "due_date": 0}).status_code == 422  # Schemathesis
+    r = client.post("/tasks", json={"title": "old client"})   # клієнт 1.1.0 без due_date
+    assert r.status_code == 201 and r.json()["due_date"] is None
+
+
+def test_migration_reversible(tmp_path, monkeypatch):
+    import sqlite3
+    import subprocess
+    import sys
+    db = tmp_path / "m.db"
+    env = {"TASKFLOW_DB": str(db), "PATH": ""}
+    run = lambda cmd: subprocess.run([sys.executable, "scripts/migrate.py", cmd], env=env, check=True)  # noqa: E731
+    run("up")
+    cols = [r[1] for r in sqlite3.connect(db).execute("PRAGMA table_info(tasks)")]
+    assert "due_date" in cols
+    run("down")
+    cols = [r[1] for r in sqlite3.connect(db).execute("PRAGMA table_info(tasks)")]
+    assert "due_date" not in cols

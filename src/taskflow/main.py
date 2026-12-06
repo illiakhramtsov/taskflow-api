@@ -75,7 +75,8 @@ def tasks_stats():
 @app.post("/tasks", response_model=Task, status_code=201)
 def create_task(body: TaskCreate):
     """Створити задачу та надіслати подію `task.created` на вебхук."""
-    task = repository.create_task(body.title, body.description, body.priority)
+    due = body.due_date.isoformat() if body.due_date else None
+    task = repository.create_task(body.title, body.description, body.priority, due)
     notifier.send("task.created", task)
     return task
 
@@ -97,6 +98,8 @@ def update_task(body: TaskUpdate, task_id: int = TaskId):
     data = body.model_dump(exclude_unset=True)
     if data.get("status"):
         data["status"] = data["status"].value
+    if data.get("due_date"):
+        data["due_date"] = data["due_date"].isoformat()
     return repository.update_task(task_id, data)
 
 

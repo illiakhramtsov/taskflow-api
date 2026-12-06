@@ -1,7 +1,7 @@
 """Репозиторій задач: CRUD-операції та агрегація над таблицею `tasks`."""
 from .db import connect
 
-FIELDS = ("title", "description", "status", "priority")
+FIELDS = ("title", "description", "status", "priority", "due_date")
 
 
 def list_tasks(status: str | None = None) -> list[dict]:
@@ -21,18 +21,18 @@ def get_task(task_id: int) -> dict | None:
     return dict(row) if row else None
 
 
-def create_task(title: str, description: str, priority: int) -> dict:
+def create_task(title: str, description: str, priority: int, due_date: str | None = None) -> dict:
     """Вставити нову задачу та повернути її."""
     with connect() as c:
-        cur = c.execute("INSERT INTO tasks(title, description, priority) VALUES (?,?,?)",
-                        (title, description, priority))
+        cur = c.execute("INSERT INTO tasks(title, description, priority, due_date) VALUES (?,?,?,?)",
+                        (title, description, priority, due_date))
         task_id = cur.lastrowid
     return get_task(task_id)
 
 
 def update_task(task_id: int, changes: dict) -> dict | None:
     """Оновити лише передані поля задачі."""
-    changes = {k: v for k, v in changes.items() if k in FIELDS and v is not None}
+    changes = {k: v for k, v in changes.items() if k in FIELDS}
     if changes:
         sets = ", ".join(f"{k}=?" for k in changes)
         with connect() as c:

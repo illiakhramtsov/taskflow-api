@@ -3,6 +3,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY src ./src
+COPY migrations ./migrations
 ENV TASKFLOW_DB=/data/taskflow.db
 VOLUME ["/data"]
 EXPOSE 8000
