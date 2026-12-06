@@ -39,6 +39,11 @@ nav:
       - "RB-001: відновлення доступності": runbooks/RB-001.md
       - Каталог алертів: runbooks/alerts.md
       - SLI / SLO / SLA: ops/slo.md
+  - "6. Управління змінами":
+      - Регламент CCB: changes/CCB-regulations.md
+      - "RFC-001: due_date": changes/RFC-001.md
+      - Протокол CCB 2026-12-06: changes/CCB-2026-12-06.md
+      - "Release Checklist v1.2.0": changes/release-checklist.md
   - "Архів (deprecated)":
       - Docker quickstart: developer/docker-quickstart.md
 
