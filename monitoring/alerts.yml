@@ -1,0 +1,42 @@
+# Prometheus alerting rules — машинна версія docs/runbooks/alerts.md
+groups:
+  - name: taskflow
+    rules:
+      - alert: TaskflowDown
+        expr: up{job="taskflow"} == 0
+        for: 2m
+        labels: {severity: critical, sev: "1"}
+        annotations:
+          summary: TaskFlow API недоступний
+          runbook_url: https://<github-user>.github.io/taskflow-api/runbooks/RB-001/
+      - alert: TaskflowHigh5xxRate
+        expr: |
+          sum(rate(taskflow_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(taskflow_http_requests_total[5m])) > 0.05
+        for: 5m
+        labels: {severity: high, sev: "2"}
+        annotations:
+          summary: Частка 5xx > 5%
+          runbook_url: https://<github-user>.github.io/taskflow-api/runbooks/RB-001/
+      - alert: TaskflowHighLatencyP95
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(taskflow_http_request_duration_seconds_bucket[10m]))) > 0.3
+        for: 10m
+        labels: {severity: high, sev: "2"}
+        annotations:
+          summary: p95 латентності > 300 мс
+          runbook_url: https://<github-user>.github.io/taskflow-api/runbooks/RB-001/
+      - alert: TaskflowWebhookFailures
+        expr: increase(taskflow_webhook_deliveries_total{result="failure"}[15m]) > 0
+        labels: {severity: medium, sev: "3"}
+        annotations:
+          summary: Невдалі доставки вебхука
+          runbook_url: https://<github-user>.github.io/taskflow-api/runbooks/RB-001/
+      - alert: TaskflowErrorBudgetBurn
+        expr: |
+          (sum(rate(taskflow_http_requests_total{status=~"5.."}[1h]))
+            / sum(rate(taskflow_http_requests_total[1h]))) > (14.4 * 0.005)
+        labels: {severity: high, sev: "2"}
+        annotations:
+          summary: Бюджет помилок доступності спалюється у 14.4 раза швидше за норму
+          runbook_url: https://<github-user>.github.io/taskflow-api/ops/slo/

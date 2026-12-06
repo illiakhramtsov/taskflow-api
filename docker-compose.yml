@@ -1,6 +1,7 @@
 services:
   api:
     build: .
+    restart: unless-stopped
     ports: ["8080:8000"]
     environment:
       NOTIFY_WEBHOOK_URL: ${NOTIFY_WEBHOOK_URL:-}

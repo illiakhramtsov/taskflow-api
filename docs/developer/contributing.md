@@ -27,4 +27,4 @@ PR, що змінює **публічну поведінку** (новий енд
 - [ ] конвеєр `docs` зелений (markdownlint + `mkdocs build --strict`);
 - [ ] власник документа (CODEOWNERS) схвалив зміни.
 
-Повʼязані документи: [регламент підтримки](../architecture/maintenance.md), [SDD](../architecture/sdd.md), [процедура відновлення](../architecture/isd.md#7-резервне-копіювання-та-відновлення).
+Повʼязані документи: [регламент підтримки](../architecture/maintenance.md), [SDD](../architecture/sdd.md), [процедура відновлення](../architecture/isd.md#73-відновлення-після-відмови).

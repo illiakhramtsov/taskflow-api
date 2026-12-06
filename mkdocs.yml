@@ -35,6 +35,10 @@ nav:
           - ADR-0003 API-first: architecture/adr/0003-api-first-openapi-contract.md
       - Регламент підтримки: architecture/maintenance.md
       - Handover: architecture/handover.md
+  - "5. Експлуатація":
+      - "RB-001: відновлення доступності": runbooks/RB-001.md
+      - Каталог алертів: runbooks/alerts.md
+      - SLI / SLO / SLA: ops/slo.md
   - "Архів (deprecated)":
       - Docker quickstart: developer/docker-quickstart.md
 

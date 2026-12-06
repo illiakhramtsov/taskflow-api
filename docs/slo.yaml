@@ -1,0 +1,44 @@
+# Специфікація рівня послуг TaskFlow API ("SLO as code").
+# SLI рахуються з метрик /metrics (src/taskflow/metrics.py). Вікно оцінювання — 30 календарних днів.
+service: taskflow-api
+version: 1
+window: 30d                      # 30 × 24 × 60 = 43 200 хв
+owner: "@taskflow-student"
+review_date: 2027-03-06
+
+slis:
+  - id: availability
+    description: Частка запитів до API, що завершилися без помилки сервера (не 5xx), від усіх запитів, крім /health і /metrics
+    good: sum(increase(taskflow_http_requests_total{status!~"5..", route!~"/health|/metrics"}[30d]))
+    total: sum(increase(taskflow_http_requests_total{route!~"/health|/metrics"}[30d]))
+    slo: 99.5                    # внутрішня ціль, %
+    sla: 99.0                    # зовнішня обіцянка клієнту, %
+    error_budget:
+      fraction: 0.005            # (100 − 99.5) %
+      minutes_per_window: 216    # 0.005 × 43 200
+  - id: latency_p95
+    description: Частка запитів до API з латентністю ≤ 300 мс (еквівалент «p95 < 300 мс» при SLO ≥ 95 %)
+    good: sum(increase(taskflow_http_request_duration_seconds_bucket{le="0.3", route!~"/health|/metrics"}[30d]))
+    total: sum(increase(taskflow_http_request_duration_seconds_count{route!~"/health|/metrics"}[30d]))
+    slo: 99.0
+    sla: 97.0
+    error_budget:
+      fraction: 0.01
+      minutes_per_window: 432    # 0.01 × 43 200
+  - id: webhook_delivery
+    description: Частка подій task.created, успішно доставлених на вебхук (фонові задачі), від усіх спроб доставки
+    good: sum(increase(taskflow_webhook_deliveries_total{result="success"}[30d]))
+    total: sum(increase(taskflow_webhook_deliveries_total{result=~"success|failure"}[30d]))
+    slo: 99.0
+    sla: 95.0
+    error_budget:
+      fraction: 0.01
+      minutes_per_window: 432
+
+error_budget_policy:
+  - when: budget_remaining > 50%
+    action: релізи у звичайному режимі
+  - when: 0% < budget_remaining <= 50%
+    action: релізи лише з RFC класу standard/normal, обов'язковий план відкату; пріоритет задач стабільності підвищується
+  - when: budget_remaining <= 0%
+    action: CHANGE FREEZE — CCB не погоджує функціональні RFC до кінця вікна; дозволені лише фікси надійності та emergency-зміни; обов'язковий post-mortem
