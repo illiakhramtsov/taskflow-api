@@ -1,0 +1,21 @@
+def test_health(client):
+    r = client.get("/health")
+    assert r.status_code == 200 and r.json()["status"] == "ok"
+
+
+def test_crud_cycle(client):
+    r = client.post("/tasks", json={"title": "Write SDD", "priority": 2})
+    assert r.status_code == 201
+    tid = r.json()["id"]
+    assert client.get(f"/tasks/{tid}").json()["title"] == "Write SDD"
+    r = client.patch(f"/tasks/{tid}", json={"status": "done"})
+    assert r.json()["status"] == "done"
+    assert len(client.get("/tasks", params={"status": "done"}).json()) == 1
+    assert client.delete(f"/tasks/{tid}").status_code == 204
+    r = client.get(f"/tasks/{tid}")
+    assert r.status_code == 404 and r.json()["code"] == "404"
+
+
+def test_validation(client):
+    assert client.post("/tasks", json={"title": ""}).status_code == 422
+    assert client.post("/tasks", json={"title": "x", "priority": 9}).status_code == 422
