@@ -6,3 +6,4 @@ sdk-client/
 .pytest_cache/
 docs-graph.png
 .schemathesis/
+docs/.obsidian/
